@@ -1,0 +1,78 @@
+@baseUrl = http://localhost:8080
+@doctorId = 3
+@doctorWithAppointmentsId = 2
+
+### 1. Get all doctors
+GET {{baseUrl}}/api/doctors
+Accept: application/json
+
+### 2. Create doctor (expected: 201 Created)
+POST {{baseUrl}}/api/doctors
+Content-Type: application/json
+
+{
+  "name": "Test Doctor",
+  "specialty": "Cardiology",
+  "room": "A101"
+}
+
+### 3. Get doctor by ID (expected: 200 OK)
+GET {{baseUrl}}/api/doctors/{{doctorId}}
+Accept: application/json
+
+### 4. Update doctor (expected: 200 OK)
+PUT {{baseUrl}}/api/doctors/{{doctorId}}
+Content-Type: application/json
+
+{
+  "name": "Updated Test Doctor",
+  "specialty": "Neurology",
+  "room": "B202"
+}
+
+### 5. Create doctor with blank name (expected: 400 Bad Request)
+POST {{baseUrl}}/api/doctors
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "specialty": "Cardiology",
+  "room": "A102"
+}
+
+### 6. Create doctor with blank specialty (expected: 400 Bad Request)
+POST {{baseUrl}}/api/doctors
+Content-Type: application/json
+
+{
+  "name": "Validation Test Doctor",
+  "specialty": "",
+  "room": "A103"
+}
+
+### 7. Get nonexistent doctor (expected: 404 Not Found)
+GET {{baseUrl}}/api/doctors/999999999
+Accept: application/json
+
+### 8. Update nonexistent doctor (expected: 404 Not Found)
+PUT {{baseUrl}}/api/doctors/999999999
+Content-Type: application/json
+
+{
+  "name": "Nobody",
+  "specialty": "Unknown",
+  "room": "X"
+}
+
+### 9. Delete doctor with appointments (expected: 409 Conflict)
+# Before sending, change @doctorWithAppointmentsId above to the ID
+# of a doctor who already has at least one appointment.
+DELETE {{baseUrl}}/api/doctors/{{doctorWithAppointmentsId}}
+
+### 10. Delete test doctor (expected: 204 No Content)
+# Change @doctorId above to the ID returned by request 2 (Create doctor).
+# Run this only after requests 2-4. The created doctor must have no appointments.
+DELETE {{baseUrl}}/api/doctors/{{doctorId}}
+
+### 11. Delete nonexistent doctor (expected: 404 Not Found)
+DELETE {{baseUrl}}/api/doctors/999999999
