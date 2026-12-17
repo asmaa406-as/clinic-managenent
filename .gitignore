@@ -34,3 +34,4 @@ build/
 
 ### Local config (secrets) ###
 application-local.properties
+
