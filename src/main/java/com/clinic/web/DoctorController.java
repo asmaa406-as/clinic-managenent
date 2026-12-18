@@ -3,7 +3,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.clinic.service.DoctorService;
 import java.util.List;
-import com.clinic.dto.DoctorDto;
+import com.clinic.web.dto.DoctorDto;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
-import com.clinic.dto.DoctorRequest;
+import com.clinic.web.dto.DoctorRequest;
+import com.clinic.web.dto.AppointmentDto;
 
 @RestController
 @RequestMapping("/api/doctors")
@@ -57,8 +58,8 @@ public class DoctorController {
         return ResponseEntity.noContent().build();
     }
 //Get/api/doctors/{id}/appointments
-    // @GetMapping("/{id}/appointments")
-    // public List<AppointmentDto> getAppointmentsByDoctorId(@PathVariable Long id){
-    //     return doctorService.getAppointmentsByDoctorId(id);
-    // }        
+    @GetMapping("/{id}/appointments")
+    public List<AppointmentDto> getAppointmentsByDoctor(@PathVariable Long id) {
+    return doctorService.getAppointmentsByDoctor(id);
+    }      
 }    

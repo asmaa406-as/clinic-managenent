@@ -3,20 +3,24 @@ import com.clinic.repository.DoctorRepository;
 import com.clinic.repository.AppointmentRepository;
 import org.springframework.stereotype.Service;
 import com.clinic.model.Doctor;
-import com.clinic.dto.DoctorDto;
-import com.clinic.dto.DoctorRequest;
+import com.clinic.web.dto.DoctorDto;
+import com.clinic.web.dto.DoctorRequest;
 import com.clinic.exception.DoctorNotFoundException;
 import com.clinic.exception.DoctorHasAppointmentsException;  
 import java.util.List;
+import com.clinic.web.dto.AppointmentDto;
+
 @Service
 public class DoctorService {
     
     private DoctorRepository doctorRepository;
     private AppointmentRepository appointmentRepository;
+    private AppointmentService appointmentService;
 
-    public DoctorService(DoctorRepository doctorRepository, AppointmentRepository appointmentRepository) {
+    public DoctorService(DoctorRepository doctorRepository, AppointmentRepository appointmentRepository, AppointmentService appointmentService) {
         this.doctorRepository = doctorRepository;
         this.appointmentRepository = appointmentRepository;
+        this.appointmentService = appointmentService;
     }
 //Get/api/doctors
     public List<DoctorDto> getAllDoctors(){
@@ -56,10 +60,9 @@ public class DoctorService {
         doctorRepository.delete(doctor);
     } 
 //Get/api/doctors/{id}/appointments
-//    public List<AppointmentDto> getAppointmentsByDoctorId(Long id){
-//        return appointmentRepository.findByDoctor_Id(id).stream()
-//        .map(AppointmentDto::new)
-//        .toList();
-//    }
+    public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
+    return appointmentService.getAppointmentsByDoctor(doctorId);
+    }
+
 }
     
