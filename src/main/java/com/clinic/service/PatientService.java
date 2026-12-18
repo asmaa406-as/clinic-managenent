@@ -4,9 +4,12 @@ package com.clinic.service;
 import com.clinic.exception.DuplicatePhoneException;
 import com.clinic.exception.PatientNotFoundException;
 import com.clinic.model.Patient;
+import com.clinic.repository.AppointmentRepository;
 import com.clinic.repository.PatientRepository;
 import com.clinic.web.dto.PatientDto;
 import com.clinic.web.dto.PatientRequest;
+import com.clinic.repository.AppointmentRepository;
+import com.clinic.exception.PatientHasAppointmentsException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,9 +21,14 @@ import java.util.stream.Collectors;
 public class PatientService {
 
     private final PatientRepository patientRepository;
+    private final AppointmentRepository appointmentRepository;
 
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(
+            PatientRepository patientRepository,
+            AppointmentRepository appointmentRepository
+    ) {
         this.patientRepository = patientRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     // Creates a new patient after checking that the phone number is not already used.
@@ -95,11 +103,15 @@ public class PatientService {
         return toDto(updatedPatient);
     }
 
-    // Deletes a patient by ID after checking that the patient exists.
+    // Deletes a patient only if they have no appointments.
     public void deletePatient(Long id) {
 
         Patient patient = patientRepository.findById(id)
                 .orElseThrow(() -> new PatientNotFoundException(id));
+
+        if (appointmentRepository.existsByPatient_Id(id)) {
+            throw new PatientHasAppointmentsException(id);
+        }
 
         patientRepository.delete(patient);
     }

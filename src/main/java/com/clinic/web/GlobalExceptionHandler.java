@@ -1,7 +1,9 @@
+
 package com.clinic.web;
 
 import com.clinic.exception.ConflictException;
 import com.clinic.exception.NotFoundException;
+import com.clinic.exception.PatientHasAppointmentsException;
 import com.clinic.web.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -36,6 +39,14 @@ public class GlobalExceptionHandler {
     // نرجع 409 Conflict
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(ConflictException e) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
+    // لو حاولنا نحذف مريض عنده مواعيد مرتبطة بيه
+    // نرجع 409 Conflict ونوضح سبب منع الحذف
+    @ExceptionHandler(PatientHasAppointmentsException.class)
+    public ResponseEntity<ErrorResponse> handlePatientHasAppointments(
+            PatientHasAppointmentsException e) {
         return build(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 
@@ -82,7 +93,7 @@ public class GlobalExceptionHandler {
 
     // Method مشتركة بتجهز شكل الرد لأي Error
     // بتستقبل نوع الخطأ والرسالة وتفاصيل الحقول لو موجودة
-    private ResponseEntity<ErrorResponse> build( HttpStatus status, String message, Map<String, String> fields) {
+    private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, Map<String, String> fields) {
         // إنشاء ErrorResponse يحتوي على بيانات الخطأ ووقت حدوثه
         ErrorResponse body = new ErrorResponse(
                 status.value(),
@@ -92,7 +103,7 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now()
         );
 
-    // إرجاع الـ HTTP Status Code ومعاه بيانات الخطأ في الـ Body
-    return ResponseEntity.status(status).body(body);
-}
+        // إرجاع الـ HTTP Status Code ومعاه بيانات الخطأ في الـ Body
+        return ResponseEntity.status(status).body(body);
+    }
 }
