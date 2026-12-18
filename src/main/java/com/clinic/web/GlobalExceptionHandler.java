@@ -2,6 +2,7 @@
 package com.clinic.web;
 
 import com.clinic.exception.ConflictException;
+import com.clinic.exception.DuplicatePhoneException;
 import com.clinic.exception.NotFoundException;
 import com.clinic.exception.PatientHasAppointmentsException;
 import com.clinic.web.dto.ErrorResponse;
@@ -39,6 +40,13 @@ public class GlobalExceptionHandler {
     // نرجع 409 Conflict
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(ConflictException e) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
+    // لو رقم تليفون المريض مستخدم قبل كده
+    // نرجع 409 Conflict
+    @ExceptionHandler(DuplicatePhoneException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicatePhone(DuplicatePhoneException e) {
         return build(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 
