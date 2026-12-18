@@ -1,4 +1,4 @@
-package com.clinic.dto; 
+package com.clinic.web.dto; 
 import com.clinic.model.Doctor;
 
 public class DoctorDto {

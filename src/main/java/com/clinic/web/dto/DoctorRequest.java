@@ -1,4 +1,4 @@
-package com.clinic.dto;
+package com.clinic.web.dto;
 import jakarta.validation.constraints.NotBlank;
 
 
