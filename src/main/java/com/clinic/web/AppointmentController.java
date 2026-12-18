@@ -52,4 +52,16 @@ public class AppointmentController {
     public void deleteAppointment(@PathVariable Long id) {
         appointmentService.deleteAppointment(id);
     }
+
+    //PUT /api/appointments/{id}/cancel
+    @PutMapping("/{id}/cancel")
+    public AppointmentDto cancelAppointment(@PathVariable Long id){
+        return appointmentService.cancelAppointment(id);
+    }
+
+    //PUT /api/appointments/{id}/done
+    @PutMapping("/{id}/done")
+    public AppointmentDto doneAppointment(@PathVariable Long id){
+        return appointmentService.doneAppointment(id);
+    }
 }
