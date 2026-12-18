@@ -1,11 +1,6 @@
 package com.clinic.service;
 
-import com.clinic.exception.AppointmentNotFoundException;
-import com.clinic.exception.DoctorBusyException;
-import com.clinic.exception.DoctorDayFullException;
-import com.clinic.exception.DoctorNotFoundException;
-import com.clinic.exception.PatientBusyException;
-import com.clinic.exception.PatientNotFoundException;
+import com.clinic.exception.*;
 import com.clinic.model.Appointment;
 import com.clinic.model.AppointmentStatus;
 import com.clinic.model.Doctor;
@@ -86,6 +81,14 @@ public class AppointmentService {
         appointmentRepository.delete(findAppointment(id));
     }
 
+    //PUT /api/appointments/{id}/cancel
+    public AppointmentDto cancelAppointment(Long id){
+        return changeStatus (id, AppointmentStatus.CANCELLED);
+    }
+    //PUT /api/appointments/{id}/done
+    public AppointmentDto doneAppointment(Long id){
+        return changeStatus (id, AppointmentStatus.DONE);
+    }
     // GET /api/doctors/{id}/appointments
     public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
         findDoctor(doctorId);
@@ -159,6 +162,16 @@ public class AppointmentService {
     private Appointment findAppointment(Long id) {
         return appointmentRepository.findById(id)
                 .orElseThrow(() -> new AppointmentNotFoundException(id));
+    }
+
+    private AppointmentDto changeStatus(Long id,AppointmentStatus newStatus){
+        Appointment appointment =findAppointment(id);
+
+        if(appointment.getStatus() != AppointmentStatus.BOOKED){
+            throw new AppointmentNotBookedException(id);
+        }
+        appointment.setStatus(newStatus);
+        return new AppointmentDto(appointmentRepository.save(appointment));
     }
 
     private Doctor findDoctor(Long id) {
