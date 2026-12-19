@@ -2,7 +2,6 @@ package com.clinic.web;
 
 import com.clinic.exception.ConflictException;
 import com.clinic.exception.NotFoundException;
-import com.clinic.exception.PatientHasAppointmentsException;
 import com.clinic.web.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,14 +37,6 @@ public class GlobalExceptionHandler {
     // نرجع 409 Conflict
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(ConflictException e) {
-        return build(HttpStatus.CONFLICT, e.getMessage(), null);
-    }
-
-    // لو حاولنا نحذف مريض عنده مواعيد مرتبطة بيه
-    // نرجع 409 Conflict ونوضح سبب منع الحذف
-    @ExceptionHandler(PatientHasAppointmentsException.class)
-    public ResponseEntity<ErrorResponse> handlePatientHasAppointments(
-            PatientHasAppointmentsException e) {
         return build(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 

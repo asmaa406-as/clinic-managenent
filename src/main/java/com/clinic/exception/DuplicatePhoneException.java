@@ -1,4 +1,3 @@
-
 package com.clinic.exception;
 
 public class DuplicatePhoneException extends ConflictException {

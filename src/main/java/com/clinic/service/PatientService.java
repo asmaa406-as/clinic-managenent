@@ -1,4 +1,3 @@
-
 package com.clinic.service;
 
 import com.clinic.exception.DuplicatePhoneException;
@@ -8,7 +7,6 @@ import com.clinic.repository.AppointmentRepository;
 import com.clinic.repository.PatientRepository;
 import com.clinic.web.dto.PatientDto;
 import com.clinic.web.dto.PatientRequest;
-import com.clinic.repository.AppointmentRepository;
 import com.clinic.exception.PatientHasAppointmentsException;
 import org.springframework.stereotype.Service;
 

@@ -89,6 +89,7 @@ public class AppointmentService {
     public AppointmentDto doneAppointment(Long id){
         return changeStatus (id, AppointmentStatus.DONE);
     }
+
     // GET /api/doctors/{id}/appointments
     public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
         findDoctor(doctorId);
@@ -107,53 +108,59 @@ public class AppointmentService {
                 .toList();
     }
 
-
     private void checkBookingRules(Long doctorId, Long patientId, LocalDateTime startsAt, Long ignoredAppointmentId) {
-
+        // في حالة إنشاء حجز جديد: لا يوجد موعد حالي نحتاج إلى استثنائه.
         if (ignoredAppointmentId == null) {
-
+            // التحقق من أن الدكتور غير مشغول في نفس الموعد.
             if (appointmentRepository.existsByDoctor_IdAndStartsAtAndStatusNot(
                     doctorId, startsAt, AppointmentStatus.CANCELLED)) {
                 throw new DoctorBusyException(doctorId, startsAt);
             }
-
+            // التحقق من أن المريض ليس لديه حجز آخر في نفس الوقت.
             if (appointmentRepository.existsByPatient_IdAndStartsAtAndStatusNot(
                     patientId, startsAt, AppointmentStatus.CANCELLED)) {
                 throw new PatientBusyException(patientId, startsAt);
             }
-
+            // التحقق من أن الدكتور لم يصل إلى الحد الأقصى للمواعيد اليومية.
             if (countForDay(doctorId, startsAt, null) >= MAX_APPOINTMENTS_PER_DAY) {
                 throw new DoctorDayFullException(doctorId, startsAt.toLocalDate());
             }
 
         } else {
-
+            // في حالة تعديل حجز موجود: نستثني الموعد الحالي من فحص التعارضات.
+            // التحقق من عدم وجود موعد آخر للدكتور في نفس الوقت.
             if (appointmentRepository.existsByDoctor_IdAndStartsAtAndStatusNotAndIdNot(
                     doctorId, startsAt, AppointmentStatus.CANCELLED, ignoredAppointmentId)) {
                 throw new DoctorBusyException(doctorId, startsAt);
             }
-
+            // التحقق من أن المريض ليس لديه حجز آخر في نفس الوقت.
             if (appointmentRepository.existsByPatient_IdAndStartsAtAndStatusNotAndIdNot(
                     patientId, startsAt, AppointmentStatus.CANCELLED, ignoredAppointmentId)) {
                 throw new PatientBusyException(patientId, startsAt);
             }
-
+            // التحقق من عدد مواعيد الدكتور اليومية مع استثناء الموعد الذي يتم تعديله
             if (countForDay(doctorId, startsAt, ignoredAppointmentId) >= MAX_APPOINTMENTS_PER_DAY) {
                 throw new DoctorDayFullException(doctorId, startsAt.toLocalDate());
             }
         }
     }
-
+    // حساب عدد المواعيد غير الملغاة للدكتور في يوم محدد.
     private long countForDay(Long doctorId, LocalDateTime startsAt, Long ignoredAppointmentId) {
 
+        // استخراج التاريخ فقط من تاريخ ووقت الموعد.
         LocalDate day = startsAt.toLocalDate();
+
+        // تحديد بداية اليوم ونهاية اليوم.
         LocalDateTime from = day.atStartOfDay();
         LocalDateTime to = day.plusDays(1).atStartOfDay();
 
+        // في حالة إنشاء حجز جديد: حساب جميع المواعيد غير الملغاة في هذا اليوم.
         if (ignoredAppointmentId == null) {
             return appointmentRepository.countByDoctor_IdAndStartsAtBetweenAndStatusNot(
                     doctorId, from, to, AppointmentStatus.CANCELLED);
         }
+
+        // في حالة تعديل حجز: حساب المواعيد مع استثناء الموعد الحالي من العدد.
         return appointmentRepository.countByDoctor_IdAndStartsAtBetweenAndStatusNotAndIdNot(
                 doctorId, from, to, AppointmentStatus.CANCELLED, ignoredAppointmentId);
     }
